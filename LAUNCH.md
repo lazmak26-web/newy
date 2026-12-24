@@ -30,6 +30,7 @@ Do these in order. Nothing below is optional.
 - [ ] Repeat and reject the second prompt — time must stay granted.
 - [ ] Repeat and reject the first prompt — no time, no movement.
 - [ ] Run with no wallet connected and use "Simulate payment".
+- [ ] Clear `axionnWallets` before rehearsing, or you will burn the test wallet.
 
 ## 5. Mobile
 
