@@ -54,6 +54,15 @@ function startRound(){
   $('#hint').textContent='Connect Phantom first — the fee needs a wallet. Or flip TEST.'
   return
  }
+ if(Wallet.connected&&Wallet.used){
+  $('#hint').textContent='This wallet already used its free run.'
+  return
+ }
+ const name=$('#nick').value.trim()||'Player'
+ if(Wallet.connected&&!Wallet.claim(name)){
+  $('#hint').textContent='That nickname is already taken by another wallet.'
+  return
+ }
  enter()
  points=0;budget=FREE;elapsed=0;paused=false;active=true;level=1
  items=[];bits=[];trail=[]
@@ -106,7 +115,7 @@ function endRound(){
  $('#best').textContent='Best '+best
  $('#title').textContent=total+' points'
  $('#hint').textContent=Wallet.test?'Test round · not recorded · '+total+' points':record()
- $('#start').textContent='Play again ↗'
+ refreshStart()
  panel.hidden=false
 }
 
