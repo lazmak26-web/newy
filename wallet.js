@@ -1,9 +1,10 @@
-/* Phantom connect + fee + sweep. No build step. */
+/* Phantom connect + fee + sweep + one-run-per-wallet registry. No build step. */
 const TREASURY='7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' // ← replace with your treasury
 const RPC_MAIN='https://api.mainnet-beta.solana.com'
 const RPC_TEST='https://api.devnet.solana.com'
 const FEE=5_000_000   // 0.005 SOL — price of one extension
 const RENT=890_880    // left behind so the account survives and the sweep clears
+const WALLET_KEY='axionnWallets'
 
 let sdkPromise
 function sdkReady(){
@@ -33,6 +34,13 @@ function rejected(e){
  return e?.code===4001||/reject|cancel/i.test(e?.message||'')
 }
 
+function registry(){
+ try{return JSON.parse(localStorage.getItem(WALLET_KEY))||{}}catch{return {}}
+}
+function registrySave(r){
+ try{localStorage.setItem(WALLET_KEY,JSON.stringify(r))}catch{}
+}
+
 let toastTimer
 function toast(msg){
  const t=document.querySelector('#toast')
@@ -47,10 +55,28 @@ let test=false
 try{test=localStorage.axionnTest==='1'}catch{}
 
 const Wallet={
- key:null,provider:null,connection:null,busy:false,
+ key:null,provider:null,connection:null,busy:false,used:false,
  get connected(){return !!this.key},
  get test(){return test},
  get canPlay(){return !!this.key||test},
+
+ addr(){
+  return this.key?(test?'devnet:':'')+this.key.toBase58():null
+ },
+
+ /* Binds a nickname to a wallet on first play. False if another wallet owns it. */
+ claim(name){
+  const a=this.addr()
+  if(!a)return true
+  const r=registry()
+  if(r[a])return true
+  const clash=Object.entries(r).some(([k,v])=>k!==a&&v.name.toLowerCase()===name.toLowerCase())
+  if(clash)return false
+  r[a]={name,used:true,at:Date.now()}
+  registrySave(r)
+  this.used=true
+  return true
+ },
 
  async connect(){
   const p=provider()
@@ -67,6 +93,10 @@ const Wallet={
    const r=await p.connect()
    this.provider=p;this.key=r.publicKey
    this.connection=new sdk.Connection(test?RPC_TEST:RPC_MAIN,'confirmed')
+   const rec=registry()[this.addr()]
+   this.used=!!rec
+   if(rec)$('#nick').value=rec.name
+   $('#nick').readOnly=!!rec
    p.on?.('disconnect',()=>this.reset())
    p.on?.('accountChanged',k=>{if(k){this.key=k;paint()}else this.reset()})
    paint()
@@ -74,7 +104,8 @@ const Wallet={
  },
 
  reset(){
-  this.key=null;this.provider=null;this.connection=null;this.busy=false
+  this.key=null;this.provider=null;this.connection=null;this.busy=false;this.used=false
+  $('#nick').readOnly=false
   paint()
  },
 
@@ -134,6 +165,18 @@ const Wallet={
  }
 }
 
+function refreshStart(){
+ const b=$('#start')
+ if(!b)return
+ if(Wallet.connected&&Wallet.used){
+  b.disabled=true
+  b.textContent='Free run used'
+ }else{
+  b.disabled=false
+  if(!active)b.textContent='Start round ↗'
+ }
+}
+
 function paint(){
  const w=$('#wallet'),t=$('#test'),n=$('#net')
  if(w){
@@ -151,6 +194,7 @@ function paint(){
   n.textContent=test?'devnet':'mainnet'
   n.classList.toggle('dev',test)
  }
+ refreshStart()
 }
 if($('#wallet'))$('#wallet').onclick=()=>Wallet.connected?Wallet.reset():Wallet.connect()
 if($('#test'))$('#test').onclick=()=>Wallet.setTest(!test)
