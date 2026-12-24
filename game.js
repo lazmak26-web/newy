@@ -52,14 +52,18 @@ $('#best').textContent='Best '+best
 function startRound(){
  if(!Wallet.canPlay){
   $('#hint').textContent='Connect Phantom first — the fee needs a wallet. Or flip TEST.'
+  Log.stage('start')
   return
  }
+ 
  if(Wallet.connected&&Wallet.used){
   $('#hint').textContent='This wallet already used its free run.'
   return
  }
  const name=$('#nick').value.trim()||'Player'
  if(Wallet.connected&&!Wallet.claim(name)){
+  $('#hint').textContent='That nickname is already taken by another wallet.'
+  Log.stage('claim_fail')
   $('#hint').textContent='That nickname is already taken by another wallet.'
   return
  }
@@ -95,7 +99,7 @@ $('#sim').onclick=()=>{
  $('#pay-status').textContent='Simulated on '+$('#net').textContent+'.'
  resume()
 }
-$('#finish').onclick=()=>{paywall.hidden=true;endRound()}
+$('#finish').onclick=()=>{Log.stage('finish');paywall.hidden=true;endRound()}
 
 function openPaywall(){
  paused=true
@@ -105,6 +109,7 @@ function openPaywall(){
  $('#pay-hint').textContent='Add '+EXTRA+' more seconds for 0.005 SOL.'
  $('#pay-status').textContent=''
  paywall.hidden=false
+ Log.stage('paywall')
 }
 
 function endRound(){
