@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AxioNN • Logs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090813;color:#e8e4f5;font:14px/1.5 ui-monospace,monospace;padding:24px}
+h1{font:700 18px "Segoe UI",sans-serif;margin:0 0 4px}
+p.note{color:#8d86a8;margin:0 0 18px;font-family:"Segoe UI",sans-serif;font-size:13px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #ffffff14;vertical-align:top}
+th{color:#8d86a8;font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+tr.s{cursor:pointer}
+tr.s:hover{background:#ffffff08}
+td.ip{color:#54ffca}
+td.stage{color:#ffc664}
+td.stage.done{color:#54ffca}
+tr.detail td{background:#0f0c1d;padding:0}
+ol{margin:0;padding:10px 10px 10px 28px;color:#b9b2d0;font-size:11px}
+ol li{padding:2px 0}
+.bar{display:flex;gap:8px;margin:0 0 16px;flex-wrap:wrap}
+button{background:#1b1730;border:1px solid #8d76b3;color:#e9e3ff;border-radius:8px;padding:7px 13px;font:600 12px "Segoe UI",sans-serif;cursor:pointer}
+button:hover{border-color:#54ffca;color:#fff}
+</style>
+<body>
+<h1>Sessions</h1>
+<p class="note">Server-side IP, furthest funnel stage, full timeline. Refresh to poll.</p>
+<div class="bar">
+<button id="reload">Reload</button>
+<button id="json">Download JSON</button>
+</div>
+<table>
+<thead><tr><th>When</th><th>IP</th><th>Wallet</th><th>Nick</th><th>Stopped at</th><th>Events</th></tr></thead>
+<tbody id="rows"><tr><td colspan="6">Loading…</td></tr></tbody>
+</table>
+<script>
+const $=s=>document.querySelector(s)
+let data=[]
+const ORDER=['visit','arena','connect','connect_fail','start','claim_fail','paywall','pay_click','fee_ok','sweep_skip','sweep_ok','cancel','finish','abandon']
+const LABEL={visit:'landing',arena:'arena',connect:'connected',connect_fail:'connect failed',start:'round started',claim_fail:'nickname clash',paywall:'hit paywall',pay_click:'clicked pay',fee_ok:'fee confirmed',sweep_skip:'sweep skipped',sweep_ok:'swept',cancel:'payment cancelled',finish:'finished',abandon:'left'}
+
+function t(ms){
+ const d=new Date(ms)
+ return d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'})
+}
+
+function furthest(events){
+ let best=''
+ for(const e of events)if(ORDER.indexOf(e.name)>ORDER.indexOf(best))best=e.name
+ return best
+}
+
+function draw(){
+ const b=$('#rows')
+ b.innerHTML=''
+ if(!data.length){b.innerHTML='<tr><td colspan="6">No sessions recorded.</td></tr>';return}
+ for(const s of data){
+  const f=furthest(s.events)
+  const tr=document.createElement('tr')
+  tr.className='s'
+  const cells=[t(s.at),s.ip||'?',s.wallet?s.wallet.slice(0,4)+'…'+s.wallet.slice(-4):'—',s.nick||'—',LABEL[f]||f,s.events.length]
+  for(const [i,v] of cells.entries()){
+   const td=document.createElement('td')
+   td.textContent=v
+   if(i===1)td.className='ip'
+   if(i===4)td.className='stage'+(f==='sweep_ok'||f==='finish'?' done':'')
+   tr.append(td)
+  }
+  b.append(tr)
+  const d=document.createElement('tr')
+  d.className='detail'
+  d.hidden=true
+  const td=document.createElement('td')
+  td.colSpan=6
+  const ol=document.createElement('ol')
+  for(const e of s.events){
+   const li=document.createElement('li')
+   li.textContent=t(e.t)+' · '+(LABEL[e.name]||e.name)
+   ol.append(li)
+  }
+  td.append(ol)
+  d.append(td)
+  b.append(d)
+  tr.onclick=()=>{d.hidden=!d.hidden}
+ }
+}
+
+async function load(){
+ try{
+  const r=await fetch('/api/logs',{cache:'no-store'})
+  if(r.status===401){$('#rows').innerHTML='<tr><td colspan="6">Auth required — reload and enter credentials.</td></tr>';return}
+  data=await r.json()
+  draw()
+ }catch{
+  $('#rows').innerHTML='<tr><td colspan="6">Could not reach /api/logs.</td></tr>'
+ }
+}
+
+$('#reload').onclick=load
+$('#json').onclick=()=>{
+ const u=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ const a=document.createElement('a')
+ a.href=u;a.download='axionn-logs-'+Date.now()+'.json';a.click()
+ setTimeout(()=>URL.revokeObjectURL(u),2000)
+}
+load()
+setInterval(load,15000)
+</script>
+</body>
+</html>
