@@ -35,7 +35,7 @@ The `TEST` button in the HUD switches RPC to devnet, shows a "Simulate payment" 
 ## Configuration
 
 Every tunable lives at the top of `wallet.js`: treasury address, both RPC endpoints, fee in lamports, rent floor. See `LAUNCH.md` before pointing this at mainnet.
-
+Identity is enforced in `localStorage` under `axionnWallets`: one nickname and one free run per address. Devnet runs are namespaced `devnet:` so they do not burn mainnet records.
 ## Known limitations
 
 - Leaderboard is per-browser (`localStorage`). Two players on two machines never see each other.
