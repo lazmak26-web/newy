@@ -6,3 +6,5 @@ node_modules/
 *.log
 .vercel
 .netlify
+data/
+vendor/web3.js
