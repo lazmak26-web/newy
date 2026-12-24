@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AxioNN • Midnight Slice</title>
+<link rel="stylesheet" href="styles.css">
+<body>
+<canvas id="sky" aria-hidden="true">
+</canvas>
+<header>
+<a class="logo" href="index.html">
+<b>◢</b> AxioNN</a>
+<nav>
+<a href="index.html#rules">How to play</a>
+<a class="pill" href="game.html">Play ↗</a>
+</nav>
+</header>
+
+<div class="festival">
+<div>✦ New Year 2027 <span id="year">
+</span>
+</div>
+<span id="bonus">
+</span>
+</div>
+<main id="play">
+<div class="hud">
+<a href="index.html">← Home</a>
+<em id="score">0 points</em>
+<span id="pace">Level 1</span>
+<span id="timer">10s</span>
+<span id="best">
+</span>
+<span id="net">mainnet</span>
+<button id="test" class="wallet test">TEST</button>
+<button id="wallet" class="wallet">Connect wallet</button>
+</div>
+<div class="arena">
+<canvas>
+</canvas>
+<div class="overlay" id="start">
+<div class="tag">AXIONN ✦ 2027</div>
+<h2 id="title">Midnight Slice</h2>
+<p id="hint">Slice every emoji except 💣. Bombs cost 3 points. Ten seconds are free — buy more when the clock dies.</p>
+<input id="nick" aria-label="Player nickname" placeholder="Player nickname" maxlength="16" autocomplete="off">
+<button class="btn" id="start">Start round ↗</button>
+</div>
+<div class="overlay" id="paywall" hidden>
+<div class="tag">✦ TIME</div>
+<h2>Out of time</h2>
+<p id="pay-hint"></p>
+<div class="payrow">
+<button class="btn" id="pay">Pay 0.005 SOL ↗</button>
+<button class="ghost" id="sim" hidden>Simulate payment</button>
+<button class="ghost" id="finish">Finish round</button>
+</div>
+<p id="pay-status"></p>
+</div>
+</div>
+</main>
+<section class="board">
+<span id="clock">
+</span>
+<div class="tag">✦ FIVE-DAY CHALLENGE</div>
+<h2 id="heading">Top 3 contenders</h2>
+<div id="ranks">
+</div>
+<p id="note">Local to this browser · Fees in SOL via Phantom · Best round per nickname · Earlier score wins ties · Virtual medals only</p>
+</section>
+<footer>
+<span>AxioNN © 2027</span>
+<span>Demo only · No SOL airdrop or cash prizes</span>
+</footer>
+<div id="toast" hidden>
+</div>
+<script src="event.js">
+</script>
+<script src="wallet.js">
+</script>
+<script src="game.js">
+</script>
+</body>
+</html>
