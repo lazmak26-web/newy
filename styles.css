@@ -98,3 +98,6 @@ input{background:#151228;border:1px solid #836da5;border-radius:12px;color:white
 
 #toast{position:fixed;right:16px;bottom:16px;z-index:9;background:#1b1530;border:1px solid #54ffca55;color:#54ffca;border-radius:30px;padding:9px 16px;font:700 12px monospace;letter-spacing:1px;box-shadow:0 6px 26px #00000060;pointer-events:none}
 @media(max-width:600px){#toast{right:10px;bottom:10px;font-size:11px;padding:8px 13px}}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
+.btn:disabled:hover{background:#54ffca}
+input[readonly]{border-color:#4d4266;color:#a9a2c4}
