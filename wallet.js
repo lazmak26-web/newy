@@ -180,6 +180,20 @@ function refreshStart(){
   if(!active)b.textContent='Start round ↗'
  }
 }
+function showRecord(rec){
+ const box=$('#record')
+ if(!box)return
+ const name=rec.name
+ const p=contest.players.find(x=>x.key===name.toLowerCase())
+ const rank=p?1+contest.players.findIndex(x=>x.key===p.key):0
+ $('#r-name').textContent=name
+ $('#r-when').textContent=new Date(rec.at).toLocaleDateString()
+ $('#r-score').textContent=p?p.score+' points':'no score recorded'
+ $('#r-rank').textContent=rank?'#'+rank:'—'
+ $('#r-msg').textContent='This wallet already used its free run. One run per wallet.'
+ box.hidden=false
+ $('#hint').textContent='This wallet already used its free run — your record is above.'
+}
 
 function paint(){
  const w=$('#wallet'),t=$('#test'),n=$('#net')
