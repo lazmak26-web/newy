@@ -1,3 +1,4 @@
+(function(){
 const c=$('.arena canvas'),ctx=c.getContext('2d'),panel=$('#start'),paywall=$('#paywall')
 let w,h,items=[],trail=[],bits=[],down=false,active=false,last=performance.now(),next=0,points=0,best=0
 let budget=10,elapsed=0,paused=false
@@ -72,6 +73,7 @@ function startRound(){
  items=[];bits=[];trail=[]
  panel.hidden=true;paywall.hidden=true
  last=next=performance.now()
+ Wallet.running=true
 }
 $('#start').onclick=startRound
 
@@ -121,6 +123,7 @@ function endRound(){
  $('#title').textContent=total+' points'
  $('#hint').textContent=Wallet.test?'Test round · not recorded · '+total+' points':record()
  refreshStart()
+ Wallet.running=false
  panel.hidden=false
 }
 
@@ -178,3 +181,4 @@ function frame(t){
  $('#score').textContent=(points+entrant.bonus)+' points'
 }
 requestAnimationFrame(frame)
+})();
