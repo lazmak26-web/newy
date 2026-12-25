@@ -101,3 +101,9 @@ input{background:#151228;border:1px solid #836da5;border-radius:12px;color:white
 .btn:disabled{opacity:.45;cursor:not-allowed;transform:none;box-shadow:none}
 .btn:disabled:hover{background:#54ffca}
 input[readonly]{border-color:#4d4266;color:#a9a2c4}
+#record{background:#0b0719e6;backdrop-filter:blur(4px)}
+#record h2{font-size:clamp(26px,4vw,44px)}
+#record p{max-width:340px;margin:0 auto}
+.record{display:grid;grid-template-columns:auto auto;gap:6px 18px;margin:20px auto 0;width:max-content;text-align:left;font-size:14px}
+.record dt{color:#8d86a8}
+.record dd{margin:0;color:#54ffca;font-weight:700}
