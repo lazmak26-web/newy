@@ -101,14 +101,14 @@ function clean(v,max){
 
 const server=http.createServer((req,res)=>{
  const ip=ipOf(req)
- if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'Method Not Allowed')
  if(!allow(ip,RATE))return send(res,429,'Too Many Requests',null,{'Retry-After':'60'})
 
  let url
  try{url=new URL(req.url,'http://x')}catch{return send(res,400,'Bad Request')}
  const p=url.pathname
 
- if(p==='/api/log'&&req.method==='POST'){
+ if(p==='/api/log'){
+  if(req.method!=='POST')return send(res,405,'Method Not Allowed')
   if(!allow(ip+':log',LOG_RATE))return send(res,429,'Too Many Requests')
   let size=0,chunks=[]
   req.on('data',c=>{size+=c.length;if(size>MAX_BODY)req.destroy();chunks.push(c)})
@@ -130,6 +130,7 @@ const server=http.createServer((req,res)=>{
   })
   return
  }
+ if(req.method!=='GET'&&req.method!=='HEAD')return send(res,405,'Method Not Allowed')
 
  if(p==='/api/logs'){
   if(!auth(req)){
