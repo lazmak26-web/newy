@@ -53,21 +53,19 @@ $('#best').textContent='Best '+best
 function startRound(){
  if(!Wallet.canPlay){
   $('#hint').textContent='Connect Phantom first — the fee needs a wallet. Or flip TEST.'
-  Log.stage('start')
   return
  }
- 
  if(Wallet.connected&&Wallet.used){
   $('#hint').textContent='This wallet already used its free run.'
   return
  }
  const name=$('#nick').value.trim()||'Player'
  if(Wallet.connected&&!Wallet.claim(name)){
-  $('#hint').textContent='That nickname is already taken by another wallet.'
   Log.stage('claim_fail')
   $('#hint').textContent='That nickname is already taken by another wallet.'
   return
  }
+ Log.stage('start')
  enter()
  points=0;budget=FREE;elapsed=0;paused=false;active=true;level=1
  items=[];bits=[];trail=[]
@@ -101,17 +99,21 @@ $('#sim').onclick=()=>{
  $('#pay-status').textContent='Simulated on '+$('#net').textContent+'.'
  resume()
 }
-$('#finish').onclick=()=>{Log.stage('finish');paywall.hidden=true;endRound()}
+$('#finish').onclick=()=>{
+ Log.stage('finish')
+ paywall.hidden=true
+ endRound()
+}
 
 function openPaywall(){
  paused=true
+ Log.stage('paywall')
  $('#pay').disabled=false
  $('#pay').hidden=!Wallet.connected
  $('#sim').hidden=!Wallet.test
  $('#pay-hint').textContent='Add '+EXTRA+' more seconds for 0.005 SOL.'
  $('#pay-status').textContent=''
  paywall.hidden=false
- Log.stage('paywall')
 }
 
 function endRound(){
@@ -122,8 +124,8 @@ function endRound(){
  $('#best').textContent='Best '+best
  $('#title').textContent=total+' points'
  $('#hint').textContent=Wallet.test?'Test round · not recorded · '+total+' points':record()
- refreshStart()
  Wallet.running=false
+ refreshStart()
  panel.hidden=false
 }
 
