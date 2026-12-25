@@ -101,12 +101,14 @@ const Wallet={
    p.on?.('disconnect',()=>this.reset())
    p.on?.('accountChanged',k=>{if(k){this.key=k;paint()}else this.reset()})
    paint()
+   if(rec)showRecord(rec)
   }catch(e){Log.stage('connect_fail')}
  },
 
  reset(){
   this.key=null;this.provider=null;this.connection=null;this.busy=false;this.used=false
   $('#nick').readOnly=false
+  $('#record').hidden=true
   paint()
  },
 
@@ -193,6 +195,11 @@ function showRecord(rec){
  $('#r-msg').textContent='This wallet already used its free run. One run per wallet.'
  box.hidden=false
  $('#hint').textContent='This wallet already used its free run — your record is above.'
+ if($('#r-close'))$('#r-close').onclick=()=>{$('#record').hidden=true}
+if($('#r-board'))$('#r-board').onclick=()=>{
+ $('#record').hidden=true
+ $('.board').scrollIntoView({behavior:'smooth'})
+}
 }
 
 function paint(){
