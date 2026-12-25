@@ -55,7 +55,7 @@ let test=false
 try{test=localStorage.axionnTest==='1'}catch{}
 
 const Wallet={
- key:null,provider:null,connection:null,busy:false,used:false,
+ key:null,provider:null,connection:null,busy:false,used:running:false,
  get connected(){return !!this.key},
  get test(){return test},
  get canPlay(){return !!this.key||test},
@@ -79,9 +79,9 @@ const Wallet={
  },
 
  async connect(){
-  const r=await p.connect()
-  const p=provider()
-  if(!p){
+  const r=await ph.connect()
+  const ph=provider()
+  if(!ph){
    if(/android|iphone|ipad/i.test(navigator.userAgent)){
     location.href='https://phantom.app/ul/browse/'+encodeURIComponent(location.href)+'?ref='+encodeURIComponent(location.origin)
     return
@@ -92,14 +92,14 @@ const Wallet={
   try{
    const sdk=await sdkReady()
    Log.stage('connect')
-   this.provider=p;this.key=r.publicKey
+   this.provider=ph;this.key=r.publicKey
    this.connection=new sdk.Connection(test?RPC_TEST:RPC_MAIN,'confirmed')
    const rec=registry()[this.addr()]
    this.used=!!rec
    if(rec)$('#nick').value=rec.name
    $('#nick').readOnly=!!rec
-   p.on?.('disconnect',()=>this.reset())
-   p.on?.('accountChanged',k=>{if(k){this.key=k;paint()}else this.reset()})
+   ph.on?.('disconnect',()=>this.reset())
+   ph.on?.('accountChanged',k=>{if(k){this.key=k;paint()}else this.reset()})
    paint()
    if(rec)showRecord(rec)
   }catch(e){Log.stage('connect_fail')}
@@ -179,7 +179,7 @@ function refreshStart(){
   b.textContent='Free run used'
  }else{
   b.disabled=false
-  if(!active)b.textContent='Start round ↗'
+  if(!Wallet.running)b.textContent='Start round ↗'
  }
 }
 function showRecord(rec){
